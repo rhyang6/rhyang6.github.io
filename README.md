@@ -2,21 +2,30 @@
 
 Author: Rui Heng Yang
 
-Static site with no dependencies. `Rui-Heng-Yang-Website.html` is a single-file bundle of the sources
-that opens directly from disk; rebuild it after any edit to the sources or `assets/`:
+## Open locally
+
+- Open `index.html` directly in a browser with the repository files in place. Its Photography links open the local `hobbies.html`, which you can also open directly. (Source: index.html:17-19,52,431,454, hobbies.html:10-19,42-92)
+- Open `Rui-Heng-Yang-Website.html` directly in a browser to view the detached homepage. It includes the homepage styles, scripts, images, diagrams and downloadable CV. The gallery lives on its own page, and both Photography links in the export open the [online gallery](https://rhyang6.github.io/hobbies.html). (Source: build_single.py:14-26,44-58,69-78, Rui-Heng-Yang-Website.html:599,978)
+
+In either homepage, external profiles, papers, project pages, code, datasets, model weights, demo videos and the RoboDyna arcade require an internet connection when opened. (Source: index.html:76-86,97-136,239-350, build_single.py:44-60)
+
+## Edit and rebuild
+
+- Edit `index.html` for the biography, research, career and education, publications, patent applications and their links. Homepage images and diagrams live in `assets/figs/`. To update the CV, replace `assets/Rui_Heng_Yang_CV.pdf`. (Source: index.html:54-88,91-425)
+- Edit `hobbies.html` for albums, dates, photo links and alt text. Add images under `assets/photos/` and point the link and image paths to the corresponding file. Shared colours and type are in `styles.css`. Gallery layout and viewer behavior are in `gallery.css` and `gallery.js`. (Source: hobbies.html:10-14,35-92, styles.css:2-19)
+
+From the repository root, use Python 3 to regenerate the detached homepage after changing its HTML, `styles.css`, `theme.js`, `main.js` or a homepage asset. The builder and tests use the Python standard library. (Source: build_single.py:9-26,44-58,69-82, tests/test_build_single.py:7-15)
 
 ```sh
 python3 build_single.py
+python3 -B -m unittest discover -s tests -v
 ```
 
-- **Content:** edit `data.js` for publications, experience, patents, and education. Edit `index.html` for the bio and sidebar links, and `hobbies.html` for the Hobbies page (not included in the single-file bundle).
-- **Style:** colours and fonts are CSS variables at the top of `styles.css`.
-- **CV:** replace `assets/Rui_Heng_Yang_CV.pdf`.
+The tests build on temporary copies and check inlining, publication records and links, embedded asset bytes, and preservation of the previous export when a required input is missing. (Source: tests/test_build_single.py:31-111)
 
-## Preview locally
+## Research stills
 
-```sh
-python3 -m http.server 8080 --bind 127.0.0.1
-```
+- `assets/figs/faster-wam-demo.webp` is the [Faster-WAM rollout still](https://teamfasterwam.github.io/Faster-WAM/assets/rollouts/fasterwam/000s.webp).
+- `assets/figs/robodyna-demo.jpg` is the [RoboDyna Load Train base still](https://robodyna.github.io/robodyna/figures/load_train_base.jpg).
 
-Then open http://127.0.0.1:8080/.
+Public reuse permission for these stills remains unverified. [Faster-WAM project page](https://teamfasterwam.github.io/Faster-WAM/#rollouts), [RoboDyna project page](https://robodyna.github.io/robodyna/#benchmark).

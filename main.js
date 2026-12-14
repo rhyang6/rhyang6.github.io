@@ -1,120 +1,100 @@
 // Author: Rui Heng Yang
-// Renders the content in data.js into the page.
 "use strict";
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const root = document.documentElement;
+const menuToggle = document.querySelector("#menu-toggle");
+const masthead = document.querySelector(".masthead");
+const sections = document.querySelector("#sections");
+const links = [...sections.querySelectorAll('a[href^="#"]')];
+const targets = links.map((link) => document.querySelector(link.hash));
 
-function authorList(authors) {
-  return authors
-    .map((a) => {
-      const name = a.replace(/\*$/, "");
-      const star = a.endsWith("*") ? "*" : "";
-      return name === SITE.me ? `<span class="me">${esc(name)}${star}</span>` : esc(name) + star;
-    })
-    .join(", ");
+function closeMenu() {
+  menuToggle.setAttribute("aria-expanded", "false");
 }
 
-// The title links straight to the paper (arXiv when available).
-function titleLink(p, text) {
-  const url = p.links.arXiv || Object.values(p.links)[0];
-  if (!url) return esc(text);
-  return `<a class="paper-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
-}
-
-// Optional resource links follow the venue in the list and the summary in cards.
-function extraLinks(p) {
-  if (!p.extra) return "";
-  return ` <span class="extra-links">${Object.entries(p.extra)
-    .map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">[${esc(label)}]</a>`)
-    .join(" ")}</span>`;
-}
-
-// The figure is a button that opens it full size in the #lightbox dialog.
-function cardFigure(p) {
-  const alt = `${p.title.split(":")[0]} overview figure`;
-  return `<button type="button" class="card-fig" aria-label="Enlarge ${esc(alt)}">
-    <img src="${esc(p.img)}" alt="${esc(alt)}" loading="lazy"></button>`;
-}
-
-function fill(selector, html) {
-  document.querySelector(selector).innerHTML = html;
-}
-
-fill("#highlight-cards", SITE.publications.filter((p) => p.featured).map((p) => `
-  <article class="card">
-    ${cardFigure(p)}
-    <p class="card-venue">${esc(p.venueShort || p.venue)} ${p.year}</p>
-    <h3>${titleLink(p, p.title.split(":")[0])}</h3>
-    <p>${esc(p.tldr)}</p>
-    ${p.extra ? `<p class="card-links">${extraLinks(p)}</p>` : ""}
-  </article>`).join(""));
-
-fill("#pub-list", SITE.publications.map((p) => `
-  <li>
-    <span class="title">${titleLink(p, p.title)}</span><br>
-    ${authorList(p.authors)}<br>
-    <span class="venue">${esc(p.venue)} ${p.year}</span>${extraLinks(p)}
-  </li>`).join(""));
-
-fill("#exp-list", SITE.experience.map((e) => `
-  <li>
-    <div class="row"><span><span class="title">${esc(e.org)}</span>, ${esc(e.role)}</span><span class="dates">${esc(e.dates)}</span></div>
-    <span class="sub">${esc(e.detail)}</span>
-  </li>`).join(""));
-
-fill("#edu-list", SITE.education.map((e) => `
-  <li>
-    <div class="row"><span><span class="title">${esc(e.school)}</span>, ${esc(e.degree)}</span><span class="dates">${esc(e.dates)}</span></div>
-    <span class="sub">${esc(e.note)}</span>
-  </li>`).join(""));
-
-fill("#patent-list", SITE.patents.map((p) => `
-  <li>
-    <span class="title">${esc(p.title)}</span><br>
-    ${authorList(p.authors.split(", "))}${p.authors.endsWith(".") ? "" : "."} <span class="sub">${esc(p.status)}</span>
-  </li>`).join(""));
-
-const toggle = document.querySelector("#theme-toggle");
-const label = () => { toggle.setAttribute("aria-checked", String(document.documentElement.dataset.theme === "dark")); };
-toggle.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  label();
-  try { localStorage.setItem("theme", next); } catch { /* storage blocked: theme just won't persist */ }
+menuToggle.addEventListener("click", () => {
+  menuToggle.setAttribute("aria-expanded", String(menuToggle.getAttribute("aria-expanded") !== "true"));
 });
-label();
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menuToggle.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!menuToggle.contains(event.target)) closeMenu();
+});
+document.addEventListener("focusin", (event) => {
+  if (!sections.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+});
+menuToggle.hidden = false;
+
+// Use the current geometry even after history navigation or a jump from inside a project.
+// On a tall screen, the last few destinations may share the same scroll position.
+function markCurrent() {
+  const threshold = Math.max(innerHeight * .25, masthead.offsetHeight + 24);
+  let current = targets[0];
+  if (scrollY > 1) {
+    const atBottom = scrollY + innerHeight >= root.scrollHeight - 2;
+    if (atBottom) {
+      const anchor = document.getElementById(location.hash.slice(1));
+      current = targets.find((section) => section.contains(anchor) && anchor.getBoundingClientRect().top >= 0)
+        || targets.at(-1);
+    } else {
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= threshold) current = target;
+      }
+    }
+  }
+  for (const link of links) {
+    if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+for (const event of ["scroll", "resize", "hashchange", "pageshow"]) {
+  window.addEventListener(event, markCurrent, { passive: true });
+}
+markCurrent();
 
 const lightbox = document.querySelector("#lightbox");
-document.querySelectorAll(".card-fig").forEach((fig) => {
-  fig.addEventListener("click", () => {
-    const img = fig.querySelector("img");
-    lightbox.querySelector("img").src = img.src;
-    lightbox.querySelector("img").alt = img.alt;
-    lightbox.showModal();
-  });
-});
-// Clicking anywhere, including the image or the close button, closes it; Esc is handled natively by <dialog>.
-lightbox.addEventListener("click", () => lightbox.close());
+const view = document.querySelector("#figure-view");
+const zoom = lightbox.querySelector(".zoom");
+const figure = new Image();
+figure.alt = "";
+let opener;
 
-// Highlight the sidebar link for the section currently in view: the last section whose top has passed
-// 30% of the viewport; the first section at the very top (tall windows put the second section above
-// the 30% line); or the final section once the page is scrolled to the bottom (short final
-// sections never reach the 30% line on tall screens). A clicked link stays highlighted until the
-// reader scrolls by hand, since a clicked section near the bottom may never reach the 30% line.
-const navLinks = new Map([...document.querySelectorAll(".sidebar a:not(.sidebar-name)")]
-  .map((a) => [a.getAttribute("href").slice(1), a]));
-const sections = [...navLinks.keys()].map((id) => document.getElementById(id));
-let clicked = null;
-navLinks.forEach((a, id) => a.addEventListener("click", () => { clicked = id; markCurrent(); }));
-["wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, () => { clicked = null; }, { passive: true }));
-function markCurrent() {
-  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-  const passed = sections.filter((s) => s.getBoundingClientRect().top <= window.innerHeight * 0.3);
-  const atTop = window.scrollY < 1;
-  const current = clicked ? document.getElementById(clicked)
-    : atTop ? sections[0] : atBottom ? sections.at(-1) : passed.at(-1) || sections[0];
-  navLinks.forEach((a, id) => a.classList.toggle("current", id === current.id));
+function toggleZoom() {
+  const enlarged = view.classList.toggle("enlarged");
+  zoom.textContent = enlarged ? "Fit to screen" : "Zoom in";
+  view.scrollTo(0, 0);
+  if (enlarged) view.focus();
 }
-window.addEventListener("scroll", markCurrent, { passive: true });
-window.addEventListener("resize", markCurrent);
-markCurrent();
+
+if (typeof lightbox.showModal === "function") {
+  for (const link of document.querySelectorAll(".figure")) {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      const title = link.closest("article").querySelector("h3").textContent;
+      const description = link.dataset.description || link.querySelector("img").alt;
+      document.querySelector("#figure-title").textContent = title;
+      document.querySelector("#figure-description").textContent = description;
+      figure.src = link.href;
+      view.append(figure);
+      lightbox.showModal();
+    });
+  }
+  zoom.addEventListener("click", toggleZoom);
+  view.addEventListener("click", toggleZoom);
+  lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+  lightbox.addEventListener("close", () => {
+    if (view.classList.contains("enlarged")) toggleZoom();
+    opener.focus({ preventScroll: true });
+  });
+}
