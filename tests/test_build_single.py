@@ -64,9 +64,21 @@ class BuildSingleTest(unittest.TestCase):
         self.assertIn(f"<script>\n{main}</script>", self.html[self.html.index("</dialog>"):])
 
     def test_static_records_and_links(self) -> None:
-        career = self.source[self.source.index('<section id="experience"'):self.source.index("</main>")]
+        start = '<section id="experience"'
+        career = self.source[self.source.index(start):self.source.index("</main>")]
+        bundled_career = self.html[self.html.index(start):self.html.index("</main>")]
         self.assertIn('class="paper-link"', career)
-        self.assertIn(career, self.html)
+        diagram_path = "assets/figs/ra-dp-system.jpg"
+        diagram_link = (
+            f'<a class="figure" href="{diagram_path}" data-title="RA-DP" '
+            'data-description="RA-DP updates a queue of actions after each denoising step '
+            'and uses feedback to guide the next action."'
+        )
+        self.assertEqual(career.count(f"{diagram_link}>System diagram</a>"), 1)
+        encoded = base64.b64encode((self.site / diagram_path).read_bytes()).decode("ascii")
+        embedded_link = diagram_link.replace(diagram_path, f"data:image/jpeg;base64,{encoded}")
+        expected = career.replace(f"{diagram_link}>", f'{embedded_link} download="ra-dp-system.jpg">', 1)
+        self.assertEqual(bundled_career, expected)
         self.assertEqual(self.before["article"], self.after["article"])
         gallery = "https://rhyang6.github.io/hobbies.html"
         self.assertEqual(sum(a["href"] == gallery for a in self.after["a"]), 2)

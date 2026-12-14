@@ -201,10 +201,12 @@
 }
 .home article .resources { margin-top: .8rem; }
 .home article .resources a { font-weight: 600; }
-.home .demo {
+.home .feature > :is(.demo, .diagram) {
   grid-row: 1 / 3;
   grid-column: 1;
   align-self: center;
+}
+.home .demo {
   position: relative;
   display: block;
   color: white;
@@ -228,21 +230,10 @@
   border-block: .375rem solid transparent;
 }
 .home .demo:is(:hover, :focus-visible) span { background: #205999; }
-.home .planning {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5%;
-  padding-top: 2.5rem;
-}
-.home .planning article { display: flex; flex-direction: column; }
-.home .planning article > p { flex: 1; }
-.home .planning .figure {
-  display: grid;
-  place-items: center;
-  /* Resolve the panel width from its column before applying the aspect ratio. */
+.home #cape { grid-template-columns: 46% minmax(0, 1fr); }
+.home .diagram {
+  display: block;
   width: 100%;
-  aspect-ratio: 2.8;
-  margin-block: 1.25rem;
   background: white;
   border-radius: .4rem;
   border: 1px solid var(--rule);
@@ -260,14 +251,14 @@
   border-radius: 50%;
   font: 400 .875rem/1 var(--sans);
 }
-.home .planning .figure::after {
+.home .diagram::after {
   position: absolute;
   bottom: -.5rem;
   right: .65rem;
   font-size: 1.35rem;
   background: var(--bg);
 }
-.home .planning .figure:is(:hover, :focus-visible) { border-color: var(--link); text-decoration: none; }
+.home .diagram:is(:hover, :focus-visible) { border-color: var(--link); text-decoration: none; }
 
 /* Career and bibliography */
 .home :is(.timeline li, .year, #patent-list li) {
@@ -412,7 +403,6 @@ html:has(.home #lightbox[open]) { overflow: hidden; }
   .home .profile { aspect-ratio: 3 / 4; }
   .home .contact { grid-column: 1 / -1; }
   .home .feature { grid-template-columns: 34% 1fr; }
-  .home .planning { padding-top: 1.75rem; }
   .home .timeline li > div { padding-left: 1.5rem; }
 }
 
@@ -432,16 +422,14 @@ html:has(.home #lightbox[open]) { overflow: hidden; }
   .home .contact svg { width: 1rem; height: 1rem; }
   .home main > section + section { margin-top: 2.5rem; }
   .home h2 { font-size: 1.88rem; }
-  .home .feature h3, .home .planning h3 { font-size: 1.65rem; }
+  .home .feature h3 { font-size: 1.65rem; }
   .home main > section > :is(h2, .section-head) { padding-bottom: .75rem; }
   .home .section-head { gap: .15rem .75rem; }
   .home .section-head a { font-size: .875rem; }
   .home .feature { display: block; }
   .home .credit { font-size: .875rem; }
-  .home .demo { margin-top: 1.25rem; }
+  .home .feature > :is(.demo, .diagram) { margin-top: 1.25rem; }
   .home .demo img { aspect-ratio: 1.26; object-fit: cover; object-position: 50% 64%; }
-  .home .planning { grid-template-columns: 1fr; gap: 1.75rem; }
-  .home .planning article + article { border-top: 1px solid var(--rule); padding-top: 1.75rem; }
   .home :is(.timeline li, .year, #patent-list li) { grid-template-columns: 1fr; gap: .5rem; }
   .home .timeline { margin-top: 1.25rem; }
   .home .timeline li > div { border: 0; padding-left: 0; }

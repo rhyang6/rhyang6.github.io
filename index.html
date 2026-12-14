@@ -116,53 +116,19 @@
         </div>
       </article>
 
-      <article class="feature" id="robodyna">
+      <article class="feature" id="cape">
         <header>
-          <h3><a href="https://robodyna.github.io/robodyna/paper/robodyna_neurips2026_workshop.pdf">RoboDyna</a></h3>
-          <p class="credit">Co-author · NeurIPS RoboWM Workshop 2026</p>
+          <h3><a href="https://arxiv.org/abs/2511.22773">CAPE</a></h3>
+          <p class="credit">Co-first author · ICRA 2026</p>
         </header>
-        <a class="demo" href="https://robodyna.github.io/robodyna/videos/robodyna_overview.mp4">
-          <img src="assets/figs/robodyna-demo.jpg" alt="A simulated robot loading a yellow ball onto a toy train" width="1800" height="1800" loading="lazy">
-          <span>Watch overview</span>
+        <a class="figure diagram" href="assets/figs/cape.jpg">
+          <img src="assets/figs/cape.jpg" alt="CAPE uses new 3D observations to guide the remaining trajectory around obstacles at each planning step." width="900" height="234" loading="lazy">
         </a>
         <div class="summary">
-          <p>Loading a moving train looks easier if the simulator pauses while the robot thinks. We built a benchmark with 30 dual-arm tasks and 3,500 demonstrations to measure what happens when the clock keeps running.</p>
-          <p>Accounting for inference delay changed the outcome of <strong>5–12% of trials</strong>, even though average success rates barely moved.</p>
-          <div class="resources">
-            <a href="https://arxiv.org/abs/2611.26969">Preprint</a>
-            <a href="https://robodyna.github.io/robodyna/">Project</a>
-            <a href="https://github.com/robodyna/robodyna">Code</a>
-            <a href="https://huggingface.co/RoboDyna">Data</a>
-            <a href="https://robodyna.github.io/robodyna/arcade.html?v=31">Try the tasks ↗</a>
-          </div>
-        </div>
-      </article>
-
-      <div class="planning">
-        <article id="cape">
-          <header>
-            <h3><a href="https://arxiv.org/abs/2511.22773">CAPE</a></h3>
-            <p class="credit">Co-first author · ICRA 2026</p>
-          </header>
-          <a class="figure" href="assets/figs/cape.jpg">
-            <img src="assets/figs/cape.jpg" alt="CAPE uses new 3D observations to guide the remaining trajectory around obstacles at each planning step." width="900" height="234" loading="lazy">
-          </a>
           <p>We taught a robot to plan in open space, then guided it around clutter by refining the part of its path it had yet to follow. Without retraining, it picked up a roll of tape in <strong>4 of 5 trials</strong>. The baseline planner, MPD, succeeded in none.</p>
           <div class="resources"><a href="https://arxiv.org/abs/2511.22773">Read the paper ↗</a></div>
-        </article>
-
-        <article id="ra-dp">
-          <header>
-            <h3><a href="https://arxiv.org/abs/2503.04051">RA-DP</a></h3>
-            <p class="credit">Co-first author · IROS 2025</p>
-          </header>
-          <a class="figure" href="assets/figs/ra-dp-system.jpg">
-            <img src="assets/figs/ra-dp-system.jpg" alt="RA-DP updates a queue of actions after each denoising step and uses feedback to guide the next action." width="1000" height="324" loading="lazy">
-          </a>
-          <p>We gave a diffusion policy a queue of actions so the robot could revise its next move at every denoising step. With point cloud observations on MetaWorld, it replanned <strong>82 times per second</strong>, up from 16 with DP3.</p>
-          <div class="resources"><a href="https://arxiv.org/abs/2503.04051">Read the paper ↗</a></div>
-        </article>
-      </div>
+        </div>
+      </article>
     </section>
 
     <section id="experience" aria-labelledby="experience-title">
@@ -263,7 +229,7 @@
                 <a href="https://neurips.cc/virtual/2026/poster/153836">Poster</a>
               </div>
             </li>
-            <li>
+            <li id="robodyna">
               <a class="paper-link" href="https://robodyna.github.io/robodyna/paper/robodyna_neurips2026_workshop.pdf">Benchmarking Robotic Manipulation under Physically Realistic Dynamics</a>
               <p class="authors">Zhiyuan Li, <strong>Rui Heng Yang</strong>, Xuan Zhao, Amir Rasouli</p>
               <div class="resources">
@@ -273,6 +239,7 @@
                 <a href="https://github.com/robodyna/robodyna">Code</a>
                 <a href="https://huggingface.co/RoboDyna">Data</a>
                 <a href="https://robodyna.github.io/robodyna/arcade.html?v=31">Interactive demo</a>
+                <a href="https://robodyna.github.io/robodyna/videos/robodyna_overview.mp4">Overview video</a>
               </div>
             </li>
             <li>
@@ -320,12 +287,13 @@
               <p class="authors">Mateo Clemente*, Leo Maxime Brunswic*, <strong>Rui Heng Yang</strong>, Xuan Zhao, Yasser Khalil, Haoyu Lei, Amir Rasouli, Yinchuan Li</p>
               <p class="venue">NeurIPS 2025</p>
             </li>
-            <li>
+            <li id="ra-dp">
               <a class="paper-link" href="https://arxiv.org/abs/2503.04051">RA-DP: Rapid Adaptive Diffusion Policy for Training-Free High-frequency Robotics Replanning</a>
               <p class="authors">Xi Ye*, <strong>Rui Heng Yang*</strong>, Jun Jin, Yinchuan Li, Amir Rasouli</p>
               <div class="resources">
                 <span class="venue">IROS 2025</span>
                 <a href="https://ieeexplore.ieee.org/document/11246593">IEEE Xplore</a>
+                <a class="figure" href="assets/figs/ra-dp-system.jpg" data-title="RA-DP" data-description="RA-DP updates a queue of actions after each denoising step and uses feedback to guide the next action.">System diagram</a>
               </div>
             </li>
             <li>

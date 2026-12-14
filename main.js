@@ -78,7 +78,7 @@ if (typeof lightbox.showModal === "function") {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       opener = link;
-      const title = link.closest("article").querySelector("h3").textContent;
+      const title = link.dataset.title || link.closest("article").querySelector("h3").textContent;
       const description = link.dataset.description || link.querySelector("img").alt;
       document.querySelector("#figure-title").textContent = title;
       document.querySelector("#figure-description").textContent = description;
